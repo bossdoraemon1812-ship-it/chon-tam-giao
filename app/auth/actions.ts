@@ -43,7 +43,7 @@ export async function signUp(formData: FormData) {
   }
   if (signupError) {
     console.error("Supabase sign-up returned an error:", signupError.message);
-    redirect(authUrl("/dang-ky", "error", "Không thể tạo tài khoản. Hãy kiểm tra email hoặc thử lại."));
+    redirect(authUrl("/dang-ky", "error", "Supabase: " + signupError.message));
   }
   redirect(authUrl("/dang-ky", "success", "Hãy kiểm tra email để xác minh tài khoản."));
 }
