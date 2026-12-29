@@ -21,9 +21,13 @@ export async function signUp(formData: FormData) {
   if (!name || !email || password.length < 8) redirect("/dang-ky?error=Vui lòng nhập đủ thông tin; mật khẩu cần ít nhất 8 ký tự.");
 
   const supabase = await createClient();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const { error } = await supabase.auth.signUp({
     email, password,
-    options: { data: { display_name: name }, emailRedirectTo: undefined },
+    options: {
+      data: { display_name: name },
+      emailRedirectTo: `${siteUrl}/auth/callback`,
+    },
   });
   if (error) redirect("/dang-ky?error=Không thể tạo tài khoản. Hãy kiểm tra email hoặc thử lại.");
   redirect("/dang-ky?success=Hãy kiểm tra email để xác minh tài khoản.");
