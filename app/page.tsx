@@ -2,8 +2,18 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  // Supabase is optional for rendering the public landing page.
+  // If its environment variables or network are unavailable, keep the
+  // homepage available and treat the visitor as signed out.
+  let user = null;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error) console.error("Homepage Supabase auth lookup failed:", error.message);
+    user = data?.user ?? null;
+  } catch (error) {
+    console.error("Homepage Supabase initialization failed:", error);
+  }
 
   return <main className="shell">
     <header className="nav">
