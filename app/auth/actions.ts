@@ -1,6 +1,5 @@
 "use server";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 function authUrl(path: string, messageType: "error" | "success", message: string) {
@@ -24,10 +23,8 @@ export async function signUp(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   if (!name || !email || password.length < 8) redirect(authUrl("/dang-ky", "error", "Vui lòng nhập đủ thông tin; mật khẩu cần ít nhất 8 ký tự."));
 
-  const headerStore = await headers();
-  const host = headerStore.get("x-forwarded-host") || headerStore.get("host");
-  const protocol = headerStore.get("x-forwarded-proto") || "https";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (host ? protocol + "://" + host : "http://localhost:3000");
+  // Dùng URL ASCII cố định để tránh lấy host/header không hợp lệ từ request.
+  const siteUrl = "https://chon-tam-giao.vercel.app";
 
   const supabase = await createClient();
   let signupError: { message: string } | null = null;
