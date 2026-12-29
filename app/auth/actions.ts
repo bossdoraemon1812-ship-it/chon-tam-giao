@@ -76,7 +76,15 @@ export async function signUp(formData: FormData) {
   }
 
   if (signupError) {
-    console.error("Supabase sign-up returned an error:", signupError.message);
+    await logByteStringDiagnostics();
+    const details = signupError as Error & { status?: number; code?: string; name?: string };
+    console.error("SUPABASE SIGNUP ERROR DETAILS:", JSON.stringify({
+      name: details.name ?? null,
+      message: details.message,
+      status: details.status ?? null,
+      code: details.code ?? null,
+      stack: details.stack ?? null,
+    }));
     redirect(authUrl("/dang-ky", "error", "Supabase: " + signupError.message));
   }
   redirect(authUrl("/dang-ky", "success", "Hãy kiểm tra email để xác minh tài khoản."));
