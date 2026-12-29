@@ -10,6 +10,25 @@ function authUrl(path: string, messageType: "error" | "success", message: string
 
 async function logByteStringDiagnostics() {
   const issues: string[] = [];
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  const inspectEnv = (label: string, value: string) => {
+    const invalid: string[] = [];
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      if (code > 255) invalid.push(`index:${i} code:${code}`);
+    }
+    console.error("SUPABASE ENV CHECK:", JSON.stringify({
+      variable: label,
+      present: value.length > 0,
+      length: value.length,
+      nonByteStringCharacters: invalid,
+    }));
+  };
+  inspectEnv("NEXT_PUBLIC_SUPABASE_URL", supabaseUrl);
+  inspectEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", publishableKey);
+  inspectEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", anonKey);
   try {
     const requestHeaders = await headers();
     for (const [name, value] of requestHeaders.entries()) {
